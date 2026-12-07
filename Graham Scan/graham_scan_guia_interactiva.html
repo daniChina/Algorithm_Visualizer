@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graham Scan · El cierre convexo</title>
+<style>
+:root{--ink:#17243a;--muted:#64748b;--paper:#f6f8fc;--card:#fff;--line:#dce4ef;--blue:#2563eb;--cyan:#0891b2;--orange:#ea580c;--green:#15803d;--purple:#7c3aed;--shadow:0 12px 35px #20304a12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:radial-gradient(circle at 85% 15%,#315ca5 0,transparent 30%),linear-gradient(120deg,#101d35,#1e3a66);color:white;padding:72px 22px 64px}
+.wrap{max-width:1120px;margin:auto;padding:0 22px}.hero{max-width:850px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:800;color:#8ddcf0}.hero h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1.04;margin:15px 0 20px;letter-spacing:-.045em}.hero p{font-size:1.15rem;color:#d9e6f8;max-width:720px}.pill{display:inline-block;border:1px solid #ffffff40;border-radius:99px;padding:5px 12px;font-size:.82rem;margin:8px 6px 0 0;color:#e6f3ff}
+nav{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow:auto}nav .wrap{display:flex;gap:22px;white-space:nowrap;padding-top:12px;padding-bottom:12px}nav a{color:#42536d;text-decoration:none;font-weight:700;font-size:.88rem}nav a:hover{color:var(--blue)}
+main{padding:34px 0 80px}section{margin:30px 0 54px;scroll-margin-top:75px}.section-head{margin-bottom:20px}.kicker{color:var(--blue);font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}h2{font-size:clamp(1.7rem,3vw,2.45rem);letter-spacing:-.03em;line-height:1.2;margin:7px 0 10px}h3{margin:0 0 9px;font-size:1.15rem}p{margin:8px 0 14px}.lead{font-size:1.08rem;color:#475569;max-width:850px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}.muted{color:var(--muted)}.formula{background:#f0f5ff;border:1px solid #d8e5ff;border-radius:12px;padding:14px 16px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.callout{border-left:4px solid var(--cyan);background:#ecfeff;padding:14px 17px;border-radius:0 12px 12px 0}.warn{border-left-color:var(--orange);background:#fff7ed}.good{border-left-color:var(--green);background:#f0fdf4}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fbfdff;touch-action:pan-y}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;cursor:pointer;background:var(--blue);color:white}.btn.secondary{background:#e8eef8;color:#24344e}.btn:disabled{opacity:.4;cursor:not-allowed}.status{background:#f1f5f9;border-radius:10px;padding:12px 14px;min-height:48px;color:#334155}.stepcount{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f5f8fc;color:#40516b}code{background:#eef2f7;padding:2px 5px;border-radius:5px;color:#24344e}.code{background:#101d35;color:#e3edff;padding:20px;border-radius:14px;overflow:auto;font: .9rem/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+ol.flow{counter-reset:item;list-style:none;padding:0;display:grid;gap:12px}.flow li{counter-increment:item;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}.flow li:before{content:counter(item);background:#e8f0ff;color:var(--blue);font-weight:900;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.tag{display:inline-block;border-radius:7px;padding:3px 8px;font-size:.78rem;font-weight:800}.tag.blue{background:#dbeafe;color:#1d4ed8}.tag.orange{background:#ffedd5;color:#c2410c}.tag.green{background:#dcfce7;color:#166534}
+.math{font-family:Georgia,serif;font-size:1.08rem}.two-col{columns:2;column-gap:34px}.two-col p{break-inside:avoid}
+footer{background:#101d35;color:#c8d6eb;padding:30px 0}footer strong{color:white}
+@media(max-width:760px){.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.two-col{columns:1}.card{padding:18px}header{padding:52px 0}.stepcount{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+<div class="eyebrow">Geometría computacional · guía visual</div>
+<h1>Graham Scan</h1>
+<p>Cómo encontrar el <strong>cierre convexo</strong> de un conjunto de puntos: la envoltura poligonal más pequeña que los contiene a todos.</p>
+<div><span class="pill">Idea intuitiva</span><span class="pill">Visualización paso a paso</span><span class="pill">Prueba de correctitud</span><span class="pill">Complejidad Θ(n log n)</span></div>
+</div></header>
+<nav><div class="wrap"><a href="#idea">La idea</a><a href="#orientacion">Orientación</a><a href="#demo">Simulación</a><a href="#algoritmo">Algoritmo</a><a href="#ejemplo">Ejemplo</a><a href="#prueba">Correctitud</a><a href="#complejidad">Complejidad</a><a href="#casos">Casos generales</a></div></nav>
+<main class="wrap">
+<section id="idea">
+<div class="section-head"><div class="kicker">01 · Concepto</div><h2>¿Qué queremos calcular?</h2><p class="lead">Imagina que clavas chinchetas en todos los puntos y rodeas el conjunto con una goma elástica. Al soltarla, la goma adopta el contorno exterior: ese borde es el cierre convexo.</p></div>
+<div class="grid">
+<div class="card span7"><h3>Definición formal</h3><p>Sea <em>P = {p₁, …, pₙ}</em> un conjunto finito de puntos del plano. Su cierre convexo, denotado <strong>CH(P)</strong>, es el menor conjunto convexo que contiene a P. Equivalentemente, es la intersección de todos los semiplanos cerrados que contienen a P.</p><p>Si los puntos no son todos colineales, el cierre es un polígono convexo cuyos vértices pertenecen al conjunto original. Los devolveremos en orden antihorario.</p></div>
+<div class="card span5"><h3>¿Qué significa convexo?</h3><p>Una región es convexa si, para cualesquiera dos puntos de ella, el segmento que los une queda completamente dentro de la región.</p><div class="callout"><strong>Objetivo:</strong> descartar los puntos interiores y conservar únicamente los extremos que forman el contorno.</div></div>
+</div></section>
+<section id="orientacion">
+<div class="section-head"><div class="kicker">02 · Herramienta geométrica</div><h2>El producto cruzado: izquierda, derecha o recta</h2><p class="lead">Graham Scan no necesita calcular ángulos ni pendientes. Usa una operación algebraica que detecta el sentido del giro de tres puntos.</p></div>
+<div class="grid">
+<div class="card span6"><h3>Predicado de orientación</h3><div class="formula">cross(a,b,c) = (bₓ−aₓ)(cᵧ−aᵧ) − (bᵧ−aᵧ)(cₓ−aₓ)</div><p>El signo indica hacia dónde gira el recorrido <em>a → b → c</em>:</p><p><span class="tag green">cross &gt; 0</span> giro a la izquierda (antihorario).</p><p><span class="tag orange">cross &lt; 0</span> giro a la derecha (horario).</p><p><span class="tag blue">cross = 0</span> los tres puntos son colineales.</p></div>
+<div class="card span6"><h3>Ejemplo numérico</h3><p>Tomemos a=(0,0), b=(2,0), c=(2,1).</p><div class="formula">cross = (2−0)(1−0) − (0−0)(2−0)<br>= 2 · 1 − 0 · 2 = 2 &gt; 0</div><p>Por tanto, a → b → c gira a la izquierda.</p><div class="callout good">Con coordenadas enteras, este cálculo es exacto: evita errores de redondeo al comparar ángulos.</div></div>
+</div></section>
+<section id="demo">
+<div class="section-head"><div class="kicker">03 · Laboratorio interactivo</div><h2>Observa cómo trabaja la pila</h2><p class="lead">Avanza punto a punto. Cuando el último giro no sea estrictamente a la izquierda, el algoritmo elimina el vértice del tope y vuelve a comprobar. Así desaparecen las “entradas” del contorno.</p></div>
+<div class="grid">
+<div class="card span8"><canvas id="plot" width="760" height="510" aria-label="Visualización del algoritmo Graham Scan"></canvas><div class="controls"><button class="btn secondary" id="reset">↺ Reiniciar</button><button class="btn secondary" id="back">← Anterior</button><button class="btn" id="next">Siguiente →</button><button class="btn secondary" id="auto">▶ Reproducir</button><span class="stepcount" id="counter">Paso 0</span></div><div class="status" id="status" aria-live="polite">Pulsa “Siguiente” para comenzar. El punto ancla es el de menor coordenada y (desempate: menor x).</div></div>
+<div class="card span4"><h3>Leyenda</h3><p><span class="tag blue">Azul</span> puntos aún no procesados.</p><p><span class="tag orange">Naranja</span> punto que se está procesando.</p><p><span class="tag green">Verde</span> vértices actualmente en la pila.</p><p><span class="tag" style="background:#ede9fe;color:#6d28d9">Morado</span> vértices descartados.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Conjunto de prueba</h3><p class="muted">P = {(0,0), (4,1), (5,3), (2,2), (3,3), (3,5), (1,3)}</p><p class="muted">La pila final debe ser el pentágono (0,0), (4,1), (5,3), (3,5), (1,3).</p></div>
+</div></section>
+<section id="algoritmo">
+<div class="section-head"><div class="kicker">04 · Procedimiento</div><h2>El algoritmo, paso a paso</h2><p class="lead">Primero ordenamos alrededor de un punto extremo. Después recorremos ese orden manteniendo una pila que siempre representa el contorno válido de los puntos vistos.</p></div>
+<div class="grid">
+<div class="card span6"><ol class="flow">
+<li><div><strong>Eliminar duplicados.</strong><br><span class="muted">Los puntos repetidos no cambian el cierre convexo.</span></div></li>
+<li><div><strong>Elegir el ancla p₀.</strong><br><span class="muted">Menor coordenada y; si hay empate, menor x. Es un vértice del cierre.</span></div></li>
+<li><div><strong>Ordenar por ángulo polar.</strong><br><span class="muted">Ángulo creciente respecto de p₀; empates por distancia creciente. Se puede comparar usando cross, sin calcular ángulos.</span></div></li>
+<li><div><strong>Procesar con una pila S.</strong><br><span class="muted">Para cada punto, desapilar mientras los dos últimos y el nuevo no formen un giro a la izquierda (cross ≤ 0). Luego apilar el nuevo.</span></div></li>
+<li><div><strong>Devolver la pila.</strong><br><span class="muted">Sus elementos son los vértices del cierre en orden antihorario.</span></div></li>
+</ol></div>
+<div class="card span6"><h3>Pseudocódigo</h3><pre class="code">GRAHAM-SCAN(P):
+    eliminar duplicados de P
+    si |P| ≤ 2: devolver P
+
+    p0 ← punto de menor y
+          (desempate: menor x)
+    Q ← P \\ {p0}, ordenado por ángulo polar
+         respecto de p0
+         empates: distancia creciente
+
+    S ← pila vacía
+    apilar(S, p0)
+    apilar(S, Q[1])
+
+    para i ← 2 hasta |Q|:
+        mientras |S| ≥ 2 y
+          cross(segundo(S), tope(S), Q[i]) ≤ 0:
+              desapilar(S)
+        apilar(S, Q[i])
+
+    devolver S</pre><p class="muted">La condición <code>≤ 0</code> elimina tanto giros a la derecha como puntos colineales intermedios. Así se conservan solo vértices estrictos.</p></div>
+</div></section>
+<section id="ejemplo">
+<div class="section-head"><div class="kicker">05 · Ejemplo trabajado</div><h2>Un recorrido concreto</h2><p class="lead">Usamos el mismo conjunto de siete puntos de la simulación. El ancla es p₀=(0,0).</p></div>
+<div class="card">
+<p><strong>Orden polar:</strong> (4,1), (5,3), (2,2), (3,3), (3,5), (1,3). Los puntos (2,2) y (3,3) tienen el mismo ángulo de 45°; el más cercano va primero.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Punto procesado</th><th>Giro evaluado</th><th>Acción</th><th>Pila resultante</th></tr></thead><tbody>
+<tr><td>(4,1)</td><td>—</td><td>Apilar</td><td>(0,0), (4,1)</td></tr>
+<tr><td>(5,3)</td><td>cross((0,0),(4,1),(5,3)) = 7 &gt; 0</td><td>Apilar</td><td>(0,0), (4,1), (5,3)</td></tr>
+<tr><td>(2,2)</td><td>cross((4,1),(5,3),(2,2)) = 5 &gt; 0</td><td>Apilar</td><td>…, (2,2)</td></tr>
+<tr><td>(3,3)</td><td>cross((5,3),(2,2),(3,3)) = −2 ≤ 0; se desapila (2,2). Después cross((4,1),(5,3),(3,3)) = 4 &gt; 0.</td><td>Desapilar y apilar</td><td>(0,0), (4,1), (5,3), (3,3)</td></tr>
+<tr><td>(3,5)</td><td>cross((5,3),(3,3),(3,5)) = −4 ≤ 0; se desapila (3,3). Después cross((4,1),(5,3),(3,5)) = 6 &gt; 0.</td><td>Desapilar y apilar</td><td>(0,0), (4,1), (5,3), (3,5)</td></tr>
+<tr><td>(1,3)</td><td>cross((5,3),(3,5),(1,3)) = 8 &gt; 0</td><td>Apilar</td><td>(0,0), (4,1), (5,3), (3,5), (1,3)</td></tr>
+</tbody></table></div>
+<div class="callout good" style="margin-top:18px"><strong>Resultado:</strong> el cierre convexo es el pentágono (0,0), (4,1), (5,3), (3,5), (1,3). Los puntos (2,2) y (3,3) quedan en el interior.</div>
+</div></section>
+<section id="prueba">
+<div class="section-head"><div class="kicker">06 · Demostración</div><h2>¿Por qué es correcto?</h2><p class="lead">La prueba se apoya en un invariante: después de procesar cada punto, la pila contiene exactamente los vértices del cierre convexo de los puntos procesados.</p></div>
+<div class="card">
+<h3>Invariante</h3><p>Sean q₀=p₀, q₁, …, qₘ los puntos en el orden de procesamiento y Qᵢ={q₀,…,qᵢ}. Tras procesar qᵢ, la pila contiene exactamente, en orden antihorario, los vértices de CH(Qᵢ), sin vértices colineales intermedios.</p>
+<div class="divider"></div>
+<h3>Lema 1 · El punto nuevo qᵢ es vértice de CH(Qᵢ)</h3><p>Por el orden angular, todos los puntos procesados anteriormente están en el semiplano cerrado a la derecha de la recta orientada q₀→qᵢ. Los que están sobre esa recta se encuentran más cerca de q₀ que qᵢ, debido al desempate por distancia creciente. Por tanto, qᵢ es el punto más lejano de Qᵢ en esa cara del cierre y constituye un extremo de ella; es un vértice.</p>
+<div class="divider"></div>
+<h3>Lema 2 · El ancla q₀ nunca se desapila</h3><p>Para desapilar se necesitan al menos dos elementos en la pila. El bucle examina el segundo elemento, el tope y el punto nuevo. Si el segundo es q₀, el orden angular y el desempate por distancia hacen que el giro sea a la izquierda; si hay colinealidad, el punto cercano que se elimina no es un vértice. Así, q₀ permanece siempre en la base.</p>
+<div class="divider"></div>
+<h3>Demostración del invariante por inducción</h3>
+<p><strong>Base.</strong> Con Q₁={q₀,q₁}, el cierre es el segmento q₀q₁ y la pila es [q₀,q₁]. El invariante se cumple.</p>
+<p><strong>Hipótesis inductiva.</strong> Supongamos que antes de procesar qᵢ la pila es el polígono convexo C=CH(Qᵢ₋₁), con vértices v₀=q₀,v₁,…,vₖ en orden antihorario.</p>
+<p><strong>Paso inductivo.</strong> Al añadir qᵢ, por el lema 1 sabemos que qᵢ es un nuevo vértice del cierre. Algunos vértices de C dejan de serlo: son los que quedan “visibles” desde qᵢ, es decir, pasan al interior del nuevo cierre o quedan sobre un segmento entre vecinos. Por convexidad y por el orden angular, esos vértices forman un <strong>sufijo contiguo</strong> de la cadena: vⱼ₊₁,…,vₖ.</p>
+<p>Un vértice de ese sufijo se detecta porque la terna (vₜ₋₁,vₜ,qᵢ) no hace un giro estrictamente a la izquierda, o sea, <code>cross ≤ 0</code>. El bucle elimina exactamente esos vértices, desde el tope hacia atrás, y se detiene en el primer vértice vⱼ para el que el giro sí es a la izquierda. Por convexidad, ningún vértice anterior puede eliminarse.</p>
+<p>Al apilar qᵢ, queda [v₀,…,vⱼ,qᵢ], que es precisamente CH(Qᵢ) en orden antihorario. El invariante se conserva.</p>
+<div class="callout good"><strong>Conclusión.</strong> Por inducción, el invariante vale después de cada paso. Al terminar, Qₘ=P; por tanto, la pila contiene CH(P). Graham Scan es correcto. ∎</div>
+</div>
+</section>
+<section id="complejidad">
+<div class="section-head"><div class="kicker">07 · Análisis</div><h2>Complejidad temporal y espacial</h2><p class="lead">La ordenación es el paso dominante. El barrido con pila, aunque contiene un bucle <code>while</code>, es lineal en total.</p></div>
+<div class="grid">
+<div class="card span6"><h3>Tiempo</h3><table><tbody><tr><td>Eliminar duplicados / elegir ancla</td><td><strong>O(n)</strong> para selección del ancla (la deduplicación depende de la estructura usada)</td></tr><tr><td>Ordenar por ángulo</td><td><strong>Θ(n log n)</strong></td></tr><tr><td>Recorrido con pila</td><td><strong>Θ(n)</strong> amortizado</td></tr><tr><td><strong>Total</strong></td><td><strong style="color:var(--blue)">Θ(n log n)</strong></td></tr></tbody></table><p>¿Por qué el recorrido es lineal? Cada punto se apila exactamente una vez y se desapila como máximo una vez. En total hay O(n) operaciones de pila y O(n) evaluaciones del producto cruzado.</p></div>
+<div class="card span6"><h3>Espacio</h3><p>El arreglo ordenado y la pila pueden almacenar hasta n puntos cada uno.</p><div class="formula">S(n) = O(n) espacio adicional</div><p>Si se ordena in situ (por ejemplo, con heapsort) y la pila se representa dentro del mismo arreglo, el espacio auxiliar puede reducirse a O(1), sin contar la salida.</p><div class="callout"><strong>Optimalidad:</strong> en el modelo de árbol de decisión algebraico, el cierre convexo requiere Ω(n log n). Por ello Graham Scan, con Θ(n log n), es asintóticamente óptimo.</div></div>
+</div>
+</section>
+<section id="casos">
+<div class="section-head"><div class="kicker">08 · Robustez</div><h2>El caso general y las situaciones especiales</h2><p class="lead">Una implementación correcta debe decidir qué hacer con puntos repetidos, rayos con varios puntos y conjuntos degenerados.</p></div>
+<div class="grid">
+<div class="card span6"><h3>Duplicados</h3><p>Eliminar puntos repetidos antes de comenzar. No aportan información geométrica nueva.</p><h3>Puntos con el mismo ángulo desde p₀</h3><p>Ordenar por distancia creciente. En cada rayo, el punto más lejano es el único candidato a vértice; los más cercanos se descartan cuando aparece el siguiente punto del mismo rayo.</p><h3>Colinealidad durante el recorrido</h3><p>Usar <code>cross ≤ 0</code> para eliminar también los puntos colineales intermedios y conservar solo vértices estrictos. Si se quieren conservar todos los puntos del borde, se usa <code>cross &lt; 0</code>, con cuidado especial en el último rayo.</p></div>
+<div class="card span6"><h3>Casos degenerados</h3><ul><li><strong>n = 0:</strong> cierre vacío.</li><li><strong>n = 1:</strong> el cierre es ese único punto.</li><li><strong>n = 2:</strong> el cierre es el segmento entre ambos.</li><li><strong>Todos colineales:</strong> el cierre es el segmento entre los dos extremos; con la regla de vértices estrictos, la pila final tiene dos puntos (o uno si todos coinciden).</li></ul><div class="callout warn"><strong>Detalle de implementación:</strong> si todos los puntos son colineales, conviene tratar el caso explícitamente o verificar que la pila no contenga duplicaciones antes de devolverla.</div></div>
+</div>
+<div class="card span12" style="margin-top:18px"><h3>Resumen para recordar</h3><div class="grid"><div class="span4"><strong>1. Ordenar</strong><p class="muted">Ancla inferior izquierda y ángulo polar creciente.</p></div><div class="span4"><strong>2. Mantener convexidad</strong><p class="muted">Si el giro no es a la izquierda, quitar el último punto.</p></div><div class="span4"><strong>3. Completar</strong><p class="muted">La pila final recorre el cierre en sentido antihorario.</p></div></div><p class="formula" style="text-align:center;font-size:1.1rem"><strong>Tiempo Θ(n log n) · Espacio O(n)</strong></p></div>
+</section>
+</main>
+<footer><div class="wrap"><strong>Graham Scan</strong> · Material didáctico de geometría computacional.<br><span class="muted" style="color:#aabbd3">Contenido elaborado siguiendo el documento de referencia proporcionado, con una simulación interactiva añadida.</span></div></footer>
+<script>
+const pts=[{x:0,y:0},{x:4,y:1},{x:5,y:3},{x:2,y:2},{x:3,y:3},{x:3,y:5},{x:1,y:3}];
+const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const anchor=pts.reduce((m,p)=>p.y<m.y||(p.y===m.y&&p.x<m.x)?p:m,pts[0]);
+const sorted=pts.filter(p=>p!==anchor).sort((a,b)=>{const z=cross(anchor,a,b);return z!==0?-z:dist(anchor,a)-dist(anchor,b)});
+let events=[],stack=[anchor],discarded=[],processed=[];
+events.push({stack:[...stack],discarded:[],processed:[],msg:`Ancla p₀ = (${anchor.x},${anchor.y}). Ordenamos los demás puntos por ángulo polar creciente y, en caso de empate, por distancia creciente.`});
+for(const p of sorted){
+ let popped=[];
+ while(stack.length>=2&&cross(stack[stack.length-2],stack[stack.length-1],p)<=0){popped.push(stack.pop());}
+ stack.push(p); processed.push(p);
+ const turns=popped.length?` Se desapila${popped.length>1?'n':''} ${popped.map(q=>`(${q.x},${q.y})`).join(', ')} porque el giro no es a la izquierda.`:' El giro es a la izquierda (o todavía no hay tres puntos), así que se conserva la pila.';
+ events.push({stack:[...stack],discarded:[...discarded,...popped],processed:[...processed],current:p,msg:`Procesamos (${p.x},${p.y}).${turns} Pila: ${stack.map(q=>`(${q.x},${q.y})`).join(' → ')}.`});
+ discarded.push(...popped);
+}
+let step=0,timer=null;
+const canvas=document.getElementById('plot'),ctx=canvas.getContext('2d');
+function draw(){
+ const W=canvas.width,H=canvas.height,pad=65,minX=-.8,maxX=5.8,minY=-.8,maxY=5.8;
+ const X=x=>pad+(x-minX)/(maxX-minX)*(W-2*pad),Y=y=>H-pad-(y-minY)/(maxY-minY)*(H-2*pad);
+ ctx.clearRect(0,0,W,H);ctx.font='13px system-ui';ctx.strokeStyle='#e8eef6';ctx.lineWidth=1;
+ for(let i=0;i<=5;i++){let xx=X(i),yy=Y(i);ctx.beginPath();ctx.moveTo(xx,pad/2);ctx.lineTo(xx,H-pad/2);ctx.stroke();ctx.beginPath();ctx.moveTo(pad/2,yy);ctx.lineTo(W-pad/2,yy);ctx.stroke();ctx.fillStyle='#8290a5';ctx.fillText(i,xx-4,H-pad+23);ctx.fillText(i,pad-25,yy+4)}
+ const e=events[step],S=e.stack;
+ if(S.length>1){ctx.beginPath();S.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));if(step===events.length-1&&S.length>2)ctx.closePath();ctx.strokeStyle=step===events.length-1?'#15803d':'#60a5fa';ctx.lineWidth=4;ctx.stroke();if(step===events.length-1&&S.length>2){ctx.fillStyle='#16a34a16';ctx.fill()}}
+ const done=new Set(e.processed),gone=new Set(e.discarded);
+ pts.forEach(p=>{let color=gone.has(p)?'#8b5cf6':done.has(p)?'#16a34a':'#2563eb';if(e.current===p)color='#ea580c';ctx.beginPath();ctx.arc(X(p.x),Y(p.y),7,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#24344e';ctx.font='bold 13px system-ui';ctx.fillText(`(${p.x},${p.y})`,X(p.x)+10,Y(p.y)-10)});
+ ctx.fillStyle='#17243a';ctx.font='bold 14px system-ui';ctx.fillText('y',24,28);ctx.fillText('x',W-25,H-20);
+ document.getElementById('status').textContent=e.msg;document.getElementById('counter').textContent=`Paso ${step} de ${events.length-1}`;
+ document.getElementById('back').disabled=step===0;document.getElementById('next').disabled=step===events.length-1;
+}
+function stop(){if(timer){clearInterval(timer);timer=null}document.getElementById('auto').textContent='▶ Reproducir'}
+document.getElementById('next').onclick=()=>{stop();step=Math.min(step+1,events.length-1);draw()};
+document.getElementById('back').onclick=()=>{stop();step=Math.max(0,step-1);draw()};
+document.getElementById('reset').onclick=()=>{stop();step=0;draw()};
+document.getElementById('auto').onclick=()=>{if(timer){stop();return}if(step===events.length-1)step=0;document.getElementById('auto').textContent='Ⅱ Pausar';timer=setInterval(()=>{step++;draw();if(step===events.length-1)stop()},1250);draw()};
+draw();
+</script>
+</body></html>
