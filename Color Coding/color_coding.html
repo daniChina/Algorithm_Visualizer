@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color coding paso a paso</title>
+<style>
+:root{--bg:#f2f5fa;--fg:#17202e;--mut:#5d6b80;--card:#fff;--line:#d5dce8;--acc:#4f46e5;--ok:#198754;--bad:#c53030;--c0:#e5484d;--c1:#3b82f6;--c2:#2fa56b;--c3:#f0b000;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--fg:#e8edf6;--mut:#9aa8bd;--card:#1a2130;--line:#2f3a50;--acc:#9a94ff;--ok:#4cc38a;--bad:#ff7b72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--fg:#e8edf6;--mut:#9aa8bd;--card:#1a2130;--line:#2f3a50;--acc:#9a94ff;--ok:#4cc38a;--bad:#ff7b72;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:.2em 0 .1em}
+h2{font:700 1.4rem/1.2 Georgia,serif;margin:1.2em 0 .4em}
+h3{font-size:1.05rem;margin:1.1em 0 .3em}
+p,li{max-width:70ch}
+.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.idea{border-left:5px solid var(--acc)}
+.proof{border-left:5px solid var(--ok)}
+.warn{border-left:5px solid var(--c3)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--fg);font-family:system-ui,sans-serif;text-anchor:middle}
+.sm{font-size:11px;fill:var(--acc)!important;font-weight:700}
+line{stroke:var(--line);stroke-width:3}
+.act{stroke:var(--acc)!important;stroke-width:5!important;animation:pul 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{50%{transform:scale(1.14)}}
+.pe{stroke:var(--acc);stroke-width:6;stroke-dasharray:300;animation:dr 1s ease forwards}
+@keyframes dr{from{stroke-dashoffset:300}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+button.b{border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;cursor:pointer}
+button.b.g{background:transparent;color:var(--fg);border:1px solid var(--line)}
+#msg{min-height:3.4em;margin:6px 0;font-weight:500}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:center}
+th.cur{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+.pth{display:flex;align-items:center;justify-content:center;min-height:56px;margin:8px 0}
+.nd{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.3)}}
+.ln{width:22px;height:4px;background:var(--line);flex:none}
+.d{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px sans-serif;font-style:normal;margin:0 1px}
+.bar{height:20px;border-radius:5px;background:var(--acc);transition:width .5s;min-width:2px}
+.br{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.f{font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+label{font-size:.9rem}
+input[type=range]{accent-color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--bg:#f5f7fb;--fg:#182235;--mut:#617089;--card:#fff;--line:#dce3ef;--acc:#5145cd;--ok:#13845b;--bad:#c23b46;--c0:#df4b55;--c1:#3478d4;--c2:#23966a;--c3:#d99b16}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.68}
+main{max-width:1120px;padding:30px 22px 76px}
+.hero{padding:34px 34px 28px;border-radius:22px;background:linear-gradient(135deg,#211b58,#5145cd 58%,#3478d4);color:white;margin:0 0 24px;box-shadow:0 16px 38px #24205b22}
+.hero h1{font:800 clamp(2rem,5vw,3.25rem)/1.08 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:8px 0 12px}
+.hero p{max-width:72ch;color:#eeedff;margin:0}
+.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:#d5d1ff}
+.hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.hero .chips span{border:1px solid #ffffff55;background:#ffffff18;border-radius:999px;padding:5px 11px;font-size:.82rem}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tab{font-weight:650;transition:transform .15s,background .15s}
+.tab:hover{transform:translateY(-1px)}
+section{animation:fade .22s ease}
+@keyframes fade{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font:750 1.7rem/1.2 Inter,system-ui,sans-serif;letter-spacing:-.025em;margin:1.1em 0 .55em}
+h3{font-weight:750;margin-top:1.35em}
+.card{border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:0 5px 18px #24324a08}
+.idea,.proof,.warn{border-left-width:5px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+pre{font-size:.88rem;line-height:1.65;padding:18px;border-radius:12px}
+button.b{box-shadow:0 4px 12px #5145cd25;transition:transform .15s}
+button.b:hover{transform:translateY(-1px)}
+table{font-size:.92rem}
+td,th{padding:8px 10px}
+.kicker{font-size:.82rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.example{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px}
+.example h3{margin:0 0 8px}
+.example .result{font-weight:750;color:var(--ok)}
+.mathline{padding:12px 15px;background:color-mix(in srgb,var(--acc) 7%,var(--card));border-radius:10px;overflow-x:auto}
+@media(max-width:680px){main{padding:16px 12px 50px}.hero{padding:25px 20px}.example-grid{grid-template-columns:1fr}nav{margin-left:-4px;margin-right:-4px}.tab{padding:7px 10px}}
+
+
+.math-inline{display:inline-block;font-family:Cambria,Georgia,serif;font-size:1.04em;
+  background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid var(--line);
+  border-radius:5px;padding:0 5px;white-space:normal}
+.math-inline i{font-style:italic}
+.example p{line-height:1.75}
+
+</style></head><body><main>
+<header class="hero">
+<div class="eyebrow">Algoritmos parametrizados · Monte Carlo</div>
+<h1>Color Coding</h1>
+<p>Una técnica aleatorizada para encontrar caminos simples y ciclos de tamaño k mediante coloraciones y programación dinámica sobre subconjuntos.</p>
+<div class="chips"><span>k-Path</span><span>k-Cycle</span><span>Correctitud probabilística</span><span>Complejidad FPT</span></div>
+</header>
+<nav>
+<button class="tab on" data-t="s1">Problema</button><button class="tab" data-t="s8">Ejemplos</button><button class="tab" data-t="s2">La idea</button><button class="tab" data-t="s3">El algoritmo</button><button class="tab" data-t="s4">Probabilidad</button><button class="tab" data-t="s5">Correctitud</button><button class="tab" data-t="s6">Complejidad</button><button class="tab" data-t="s7">Ciclos de longitud k</button>
+</nav>
+
+<section id="s1">
+<h2>¿Qué queremos resolver?</h2><p class="sub">Supondremos un grafo no dirigido simple G=(V,E), con n=|V| y m=|E|, y un entero k≥2 para caminos. Para ciclos se exige k≥3.</p>
+<p><b>k-Path:</b> dado un grafo G con n vértices y m aristas y un entero k, decidir si existe un <b>camino simple</b> con k vértices, es decir, k vértices distintos v₁, …, v_k con cada v_i adyacente a v_{i+1}.</p>
+<div class="card"><svg viewBox="0 0 560 150" role="img" aria-label="Camino simple frente a recorrido con repetición">
+<g><line x1="40" y1="60" x2="120" y2="40"/><line x1="120" y1="40" x2="200" y2="80"/><line x1="200" y1="80" x2="260" y2="50"/><line x1="100" y1="115" x2="200" y2="80"/><line x1="40" y1="60" x2="100" y2="115"/>
+<path d="M40 60L120 40L200 80L260 50" fill="none" stroke="var(--ok)" stroke-width="6"/>
+<g fill="var(--ok)"><circle cx="40" cy="60" r="14"/><circle cx="120" cy="40" r="14"/><circle cx="200" cy="80" r="14"/><circle cx="260" cy="50" r="14"/></g>
+<circle cx="100" cy="115" r="10" fill="var(--line)"/><text x="150" y="145">Camino simple (k = 4)</text></g>
+<g transform="translate(290 0)"><path d="M40 60L120 40L200 80L120 40" fill="none" stroke="var(--bad)" stroke-width="6" stroke-dasharray="10 6"/>
+<g fill="var(--bad)"><circle cx="40" cy="60" r="14"/><circle cx="120" cy="40" r="14"/><circle cx="200" cy="80" r="14"/></g>
+<text x="150" y="145">Recorrido que repite un vértice</text></g></svg></div>
+<h3>¿Por qué es difícil?</h3>
+<ul><li><b>Fuerza bruta:</b> probar todas las secuencias de k vértices cuesta unos O(n<sup>k</sup>). Con k = 20 es imposible.</li>
+<li>Si k = n, el problema es el camino hamiltoniano, que es NP-completo. No esperamos un algoritmo polinomial en general.</li>
+<li><b>Meta:</b> un tiempo f(k)·poly(n). Si k es pequeño, aunque n sea enorme, es práctico. Eso es un algoritmo <i>parametrizado</i> (conferencia 20 del curso).</li></ul>
+<div class="card warn"><b>¿Y la programación dinámica directa?</b> Es fácil contar recorridos de k vértices (“desde v, dame los recorridos de i vértices”), pero esos recorridos pueden repetir vértices. Para evitarlo habría que recordar el conjunto de vértices visitados: 2<sup>n</sup> estados. Demasiado.</div>
+</section>
+
+
+<section id="s8" hidden>
+<h2>Ejemplos: cuándo existe un camino colorido</h2>
+<p>Antes de ejecutar la programación dinámica, conviene separar dos preguntas: si el grafo contiene un camino simple de k vértices y si la coloración aleatoria actual permite detectarlo.</p>
+<div class="example-grid">
+<div class="example">
+<div class="kicker">Ejemplo 1 · Sí existe</div>
+<h3>Un camino simple de 4 vértices</h3>
+<p>Considérese el grafo con vértices <span class="math-inline"><i>a, b, c, d</i></span> y aristas <span class="math-inline">{a,b}, {b,c}, {c,d}</span>. Para <span class="math-inline"><i>k</i> = 4</span>, la secuencia</p>
+<div class="mathline"><b>a → b → c → d</b></div>
+<p>es un camino simple porque cada par consecutivo está unido por una arista y los cuatro vértices son distintos.</p>
+<p>Si la coloración asigna <span class="math-inline"><i>a</i> ↦ 1</span>, <span class="math-inline"><i>b</i> ↦ 3</span>, <span class="math-inline"><i>c</i> ↦ 2</span>, <span class="math-inline"><i>d</i> ↦ 4</span>, el camino es colorido. La DP encontrará el estado <span class="math-inline">(<i>d</i>, {1, 2, 3, 4})</span>.</p>
+<p class="result">Resultado: SÍ.</p>
+</div>
+<div class="example">
+<div class="kicker">Ejemplo 2 · La ronda no lo detecta</div>
+<h3>Existe el camino, pero se repite un color</h3>
+<p>En el mismo grafo, supóngase la coloración <span class="math-inline"><i>a</i> ↦ 1</span>, <span class="math-inline"><i>b</i> ↦ 2</span>, <span class="math-inline"><i>c</i> ↦ 2</span>, <span class="math-inline"><i>d</i> ↦ 4</span>.</p>
+<p>El camino existe, pero no es colorido porque <span class="math-inline">b</span> y <span class="math-inline">c</span> tienen el mismo color. La DP no puede construir un estado con los cuatro colores.</p>
+<p class="result" style="color:var(--bad)">Esta ronda responde NO; no demuestra que el camino no exista.</p>
+</div>
+<div class="example">
+<div class="kicker">Ejemplo 3 · No existe</div>
+<h3>Una componente demasiado pequeña</h3>
+<p>Considérese un grafo cuyos componentes conexos tienen como máximo tres vértices. Para <span class="math-inline"><i>k</i> = 4</span>, ningún camino puede contener cuatro vértices: un camino no puede saltar entre componentes.</p>
+<p>En este caso, ninguna coloración puede producir un estado completo con cuatro colores.</p>
+<p class="result">Resultado: NO en todas las rondas.</p>
+</div>
+<div class="example">
+<div class="kicker">Ejemplo 4 · Ciclo</div>
+<h3>Un ciclo de longitud 4</h3>
+<p>Sean las aristas <span class="math-inline">\{a,b\},\{b,c\},\{c,d\},\{d,a\}</span>. La secuencia <span class="math-inline"><i>a</i> → <i>b</i> → <i>c</i> → <i>d</i> → <i>a</i></span> forma un ciclo simple de longitud 4.</p>
+<p>Fijando <span class="math-inline">a</span> como inicio, la DP busca un camino colorido de cuatro vértices desde <span class="math-inline">a</span>, y se acepta si el último vértice está conectado de vuelta con <span class="math-inline">a</span>.</p>
+<p class="result">Resultado: SÍ cuando la ronda colorea el ciclo con cuatro colores distintos.</p>
+</div>
+</div>
+<div class="card idea"><b>Conclusión importante.</b> Un NO producido por una ronda significa que esa coloración no permitió encontrar una solución. Solo después de ejecutar todas las rondas se obtiene la garantía probabilística de error indicada por el parámetro <span class="math-inline">\delta</span>.</div>
+</section>
+
+<section id="s2" hidden>
+<h2>La idea intuitiva</h2>
+<div class="card idea"><b>Truco:</b> en lugar de recordar qué <i>vértices</i> usé (hay n), coloreo cada vértice con uno de k colores y recuerdo qué <i>colores</i> usé (solo hay k). Si un camino usa k colores todos distintos, no puede repetir vértice. Ese camino se llama <b>colorido</b>.</div>
+<p>Mira cómo se reparten los colores sobre un camino de 4 vértices. Cada 1,4 segundos se vuelven a sortear:</p>
+<div class="card"><div class="pth" id="ia"></div><p id="iat" style="text-align:center;margin:0;font-weight:600"></p></div>
+<ol>
+<li><b>Colorear</b> cada vértice con un color al azar entre k.</li>
+<li><b>Buscar</b> con programación dinámica caminos coloridos. El estado es (vértice final, conjunto de colores usados): solo n·2<sup>k</sup> estados.</li>
+<li><b>Repetir</b>. Un camino concreto sale colorido con probabilidad k!/k<sup>k</sup> ≥ e<sup>−k</sup>, así que con unas e<sup>k</sup> repeticiones lo encontramos casi seguro.</li></ol>
+<div class="card idea"><b>Analogía:</b> si tiras k dados de k caras, la probabilidad de que salgan todas las caras distintas es pequeña, pero positiva y conocida. Tirando muchas veces, tarde o temprano ocurre.</div>
+</section>
+
+<section id="s3" hidden>
+<h2>El algoritmo, en vivo</h2>
+<p>Aquí k = 4 y hay 4 colores: R (rojo), A (azul), V (verde), M (mostaza). Pulsa <b>Colorear</b> y avanza paso a paso. Dentro de cada círculo aparece el número del vértice y, debajo, su color.</p>
+<div class="row"><label><input type="radio" name="md" value="p" checked> Camino de k vértices</label> <label><input type="radio" name="md" value="c"> Ciclo de longitud k (pulsa un círculo para elegir el inicio)</label></div>
+<div class="card"><svg id="g" viewBox="0 0 640 320" role="img" aria-label="Grafo con coloración y caminos coloridos"></svg>
+<div class="row"><button class="b" id="bc">🎲 Colorear</button><button class="b" id="bn">Paso ▶</button><button class="b g" id="ba">Auto ▶▶</button><button class="b g" id="br">↺ Reiniciar</button></div>
+<div id="msg" aria-live="polite"></div>
+<div class="tw"><table id="tb"></table></div>
+<p class="sub" style="font-size:.85rem">La tabla muestra, para cada vértice v e instante i, los conjuntos de colores S tales que existe un camino colorido de i vértices que termina en v y usa exactamente los colores de S.</p></div>
+<h3>Pseudocódigo</h3>
+<pre>COLOR-CODING-KPATH(G, k, δ):
+  repetir T = ⌈ e^k · ln(1/δ) ⌉ veces:
+    1. para cada v: color[v] ← aleatorio uniforme en {1..k}
+    2. para cada v: R[v] ← { {color[v]} }        // caminos de 1 vértice
+    3. para i = 2..k:
+         para cada arista dirigida (u,v) y cada S ∈ R[u] con |S| = i−1:
+             si color[v] ∉ S:
+                 añadir S ∪ {color[v]} a R[v]
+    4. si algún R[v] contiene {1..k}: devolver SÍ
+  devolver NO</pre>
+<div class="card idea"><b>Detalle clave:</b> el tamaño de S ya dice cuántos vértices tiene el camino, así que no hace falta una tabla por capas. Para recuperar el camino se guarda, para cada (v, S), el vértice anterior y se retrocede desde un (v, {1..k}).</div>
+</section>
+
+<section id="s4" hidden>
+<h2>¿Con qué probabilidad sale colorido?</h2>
+<p>Fija un camino con k vértices. Pulsa para sortear sus colores y mira cuántas veces sale colorido.</p>
+<div class="card"><label>k = <b id="kv">4</b> <input type="range" id="ks" min="2" max="8" value="4"></label>
+<div class="pth" id="sp"></div><p id="st" style="text-align:center;margin:0;font-weight:600">&nbsp;</p>
+<div class="row" style="justify-content:center"><button class="b" id="t1">Sortear 1 vez</button><button class="b" id="t1k">Sortear 1000 veces</button><button class="b g" id="t0">Reiniciar</button></div>
+<p id="cnt" style="text-align:center;margin:4px 0">Intentos: 0 · Coloridos: 0</p>
+<div class="br"><span>Observado</span><div><div class="bar" id="b0" style="width:2px"></div></div><span id="v0">—</span></div>
+<div class="br"><span>k! / k<sup>k</sup></span><div><div class="bar" id="b1" style="background:var(--ok)"></div></div><span id="v1"></span></div>
+<div class="br"><span>e<sup>−k</sup> (cota)</span><div><div class="bar" id="b2" style="background:var(--c3)"></div></div><span id="v2"></span></div>
+<p id="rep" class="sub"></p></div>
+<div class="card idea"><b>Lectura:</b> la probabilidad baja rápido con k, pero la barra observada siempre queda por encima de la cota e<sup>−k</sup>. Por eso basta repetir unas e<sup>k</sup> veces: es el precio de la aleatoriedad.</div>
+</section>
+
+<section id="s5" hidden>
+<h2>Demostración de correctitud</h2>
+<p>Hay que probar dos cosas: que el algoritmo <b>nunca miente</b> cuando dice SÍ, y que <b>casi siempre acierta</b> cuando existe un camino.</p>
+<div class="card proof"><b>Lema 1 (la DP es correcta).</b> Después del paso 3, S ∈ R[v] si y solo si existe un camino colorido que termina en v y cuyos colores son exactamente S.
+<p><i>Inducción en |S|.</i> Si |S| = 1, el camino es el vértice v con S = {color[v]}: lo pone el paso 2. Si |S| = i &gt; 1: (⇒) S se añadió a R[v] desde una arista (u,v) y un S′ ∈ R[u] con S = S′ ∪ {color[v]} y color[v] ∉ S′. Por hipótesis hay un camino colorido hasta u con colores S′, y extenderlo con v lo deja colorido con colores S. (⇐) Si hay un camino colorido hasta v con colores S, quitarle v da un camino colorido hasta su penúltimo vértice u con colores S′ = S ∖ {color[v]}. Por hipótesis S′ ∈ R[u], así que el paso 3 añade S a R[v]. ∎</p></div>
+<div class="card proof"><b>Lema 2 (sin falsos positivos).</b> Un camino colorido de k vértices es simple. <i>Prueba:</i> si repitiera un vértice, repetiría su color, y entonces no tendría k colores distintos. Por lo tanto, si el algoritmo responde SÍ, existe un camino simple de k vértices. ∎</div>
+<div class="card proof"><b>Lema 3 (probabilidad de acierto por ronda).</b> Si P es un camino simple de k vértices, entonces Pr[P colorido] = k!/k<sup>k</sup> ≥ e<sup>−k</sup>.
+<p><i>Prueba.</i> Hay k<sup>k</sup> maneras equiprobables de colorear los k vértices de P, y k! de ellas usan los k colores distintos. Además, e<sup>k</sup> = Σ_j k<sup>j</sup>/j! ≥ k<sup>k</sup>/k!, de donde k!/k<sup>k</sup> ≥ e<sup>−k</sup>. ∎</p></div>
+<div class="card proof"><b>Teorema.</b> Si G no tiene camino de k vértices, el algoritmo responde NO siempre (Lema 2). Si lo tiene, responde SÍ con probabilidad ≥ 1 − δ.
+<p><i>Prueba.</i> Con p ≥ e<sup>−k</sup>, las T rondas usan colores independientes, así que Pr[todas fallan] ≤ (1 − p)<sup>T</sup> ≤ e<sup>−pT</sup> ≤ e<sup>−ln(1/δ)</sup> = δ, porque T ≥ e<sup>k</sup>·ln(1/δ). Al detectar P, el Lema 1 garantiza que la DP lo encuentra. ∎</p></div>
+<div class="card warn"><b>Es un Monte Carlo de error unilateral</b> (conferencia 15). Las rondas deben usar colores nuevos e independientes: repetir la misma coloración no amplifica nada.</div>
+</section>
+
+<section id="s6" hidden>
+<h2>Complejidad</h2>
+<div class="card"><h3 style="margin-top:0">Tiempo</h3>
+<ul><li><b>Una ronda:</b> colorear cuesta O(n). En el paso 3 se recorre cada arista dirigida (2m) y cada conjunto S ⊆ {1..k} (2<sup>k</sup>), con operaciones de bits en O(1) cuando una máscara cabe en una palabra. Total: <span class="f">O(2<sup>k</sup>·m)</span>.</li>
+<li><b>Rondas:</b> T = ⌈e<sup>k</sup>·ln(1/δ)⌉.</li>
+<li><b>Total:</b> <span class="f">O((2e)<sup>k</sup>·m·log(1/δ))</span> ≈ O(5,44<sup>k</sup>·m·log(1/δ)). Es f(k)·poly(n): es parametrizado (FPT).</li></ul>
+<h3>Memoria</h3>
+<ul><li>Grafo O(n+m), colores O(n) y la tabla R[v][S] con <span class="f">O(n·2<sup>k</sup>)</span> bits. Para reconstruir el camino se guarda además el vértice anterior: O(n·2<sup>k</sup>·log n) bits.</li>
+<li>Las rondas se hacen una tras otra y reutilizan la memoria.</li>
+<li>La tabla booleana ocupa O(n·2<sup>k</sup>) entradas (o bits si se representa de forma compacta). Si se almacenan predecesores para reconstruir la solución, se requieren además O(n·2<sup>k</sup>·log n) bits. La memoria auxiliar puede variar según la representación.</li></ul></div>
+<h3>Compara con la fuerza bruta</h3>
+<div class="card"><label>k = <b id="ck">10</b> <input type="range" id="cks" min="3" max="25" value="10"></label><br>
+<label>n = 10<sup id="cn">4</sup> (con m = 5n, δ = 0,01) <input type="range" id="cns" min="2" max="6" value="4"></label>
+<div class="tw"><table><tr><th>Método</th><th>Operaciones</th><th>Memoria</th></tr>
+<tr><td>Fuerza bruta n<sup>k</sup></td><td id="x1"></td><td>O(k)</td></tr>
+<tr><td>Color coding</td><td id="x2"></td><td id="x3"></td></tr></table></div></div>
+<div class="card idea"><b>Para ir más lejos.</b> Se puede <b>desaleatorizar</b> sustituyendo las coloraciones al azar por una familia de funciones de hash perfectas (Naor, Schulman y Srinivasan), lo que da un algoritmo determinista en 2<sup>O(k)</sup>·m·log n. Con álgebra se llega a O*(2<sup>k</sup>) (Williams). La misma técnica sirve para ciclos de longitud k, árboles y subgrafos de ancho de árbol acotado (Alon, Yuster y Zwick).</div>
+</section>
+<section id="s7" hidden>
+<h2>Versión para ciclos de longitud k</h2>
+<p><b>Problema:</b> ¿hay un ciclo simple con exactamente k vértices (k ≥ 3)? Es el mismo problema con una arista de vuelta.</p>
+<div class="card idea"><b>Idea:</b> un ciclo es un camino que termina junto a su inicio. Se <b>fija el vértice inicial s</b>, se buscan caminos coloridos de k vértices que empiezan en s y se acepta si el último vértice v tiene una arista (v, s). Los k colores distintos garantizan k vértices distintos, y la arista de vuelta cierra el ciclo.</div>
+<pre>COLOR-CODING-KCYCLE(G, k, δ):
+  repetir T = ⌈ e^k · ln(1/δ) ⌉ veces:
+    color[v] ← aleatorio uniforme en {1..k}   para cada v
+    para cada vértice s:
+      R[s] ← { {color[s]} };  R[v] ← ∅ para v ≠ s
+      para i = 2..k: igual que en k-Path (paso 3)
+      si existe v con {1..k} ∈ R[v] y (v, s) ∈ E: devolver SÍ
+  devolver NO</pre>
+<div class="row"><button class="b" id="go">Probar en la demo</button><span class="sub">Abre el algoritmo en modo ciclo. Elige el inicio pulsando un círculo.</span></div>
+<div class="card proof"><b>Correctitud.</b> (1) <i>Sin falsos positivos:</i> si el algoritmo responde SÍ, hay un camino colorido s = v₁, …, v_k con arista (v_k, s). Sus colores son distintos, así que los k vértices son distintos (Lemas 1 y 2). Como k ≥ 3, la arista (v_k, s) no coincide con ninguna del camino, y v₁ … v_k s es un ciclo simple. (2) <i>Acierto:</i> sea C un ciclo de k vértices. Para cualquier s ∈ C, el camino que recorre C desde s es colorido exactamente cuando C lo es, con probabilidad k!/kᵏ ≥ e⁻ᵏ. Cuando eso ocurre, la DP desde s lo encuentra y la arista de vuelta lo acepta. Las T rondas dan error ≤ δ igual que antes. Error unilateral. ∎</div>
+<div class="card"><b>Complejidad.</b> Una ronda repite la DP desde cada uno de los n posibles inicios: <span class="f">O(2<sup>k</sup>·n·m)</span>. Total <span class="f">O((2e)<sup>k</sup>·n·m·log(1/δ))</span>. Memoria <span class="f">O(n·2<sup>k</sup>)</span>, porque la tabla se reutiliza para cada s. Hay refinamientos para tipos concretos de ciclos (por ejemplo, los pares), pero esta es la versión más simple.</div>
+<div class="card warn">Con la demo en modo ciclo, cada coloración tiene pocas probabilidades de acertar (un ciclo concreto sale colorido con prob. 4!/4⁴ ≈ 9 %). Repite «Colorear» varias veces: es justo lo que hace el algoritmo.</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const COL=['--c0','--c1','--c2','--c3'],NM=['R','A','V','M'];
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));$$('section').forEach(s=>s.hidden=s.id!==b.dataset.t)});
+const hue=(i,k)=>`hsl(${i*360/k+8},68%,48%)`;
+function drawPath(el,cols,k){el.innerHTML=cols.map((c,i)=>`<span class="nd" style="background:${hue(c,k)}">${c+1}</span>`).join('<b class="ln"></b>');return new Set(cols).size==k}
+const rnd=k=>Array.from({length:k},()=>Math.random()*k|0);
+function roll(){const ok=drawPath($('#ia'),rnd(4),4);$('#iat').innerHTML=ok?'<span style="color:var(--ok)">✓ Colorido: la DP lo encontrará</span>':'<span style="color:var(--bad)">✗ Repite un color: esta ronda no lo ve</span>'}
+roll();setInterval(roll,1400);
+/* walkthrough */
+const N=[[60,160],[160,70],[160,250],[270,160],[380,70],[380,250],[490,160],[575,160]],
+E=[[0,1],[0,2],[1,3],[2,3],[1,4],[3,4],[3,5],[2,5],[4,6],[5,6],[4,3],[6,7]];
+let col=[],L=[],par={},path=null,step=0,timer=null,MODE='p',S0=-1;
+const ms=m=>NM.filter((_,i)=>m>>i&1).join('');
+function compute(){L=[null,N.map((_,v)=>new Set(MODE=='c'&&v!=S0?[]:[1<<col[v]]))];par={};
+for(let i=1;i<4;i++){L[i+1]=N.map(()=>new Set());
+for(const[a,b]of E)for(const[u,v]of[[a,b],[b,a]])for(const m of L[i][u]){const bt=1<<col[v];if(!(m&bt)){const nm=m|bt;L[i+1][v].add(nm);par[(i+1)+':'+v+':'+nm]=u}}}
+path=null;for(let v=0;v<N.length&&!path;v++)if(L[4][v].has(15)&&(MODE!='c'||E.some(([p,q])=>(p==v&&q==S0)||(q==v&&p==S0)))){let a=[v],m=15,c=v;for(let i=4;i>1;i--){const u=par[i+':'+c+':'+m];m^=1<<col[c];c=u;a.push(c)}path=a.reverse()}}
+const msgs=['Pulsa «Colorear» para dar a cada vértice un color al azar.','Paso 1 (i = 1): un vértice es un camino de 1 vértice y su conjunto de colores es {su color}. En modo ciclo solo cuenta el vértice inicial.','Paso 2 (i = 2): se extiende cada camino por una arista a un vecino cuyo color aún no se usó. Los vértices resaltados terminan algún camino colorido de 2 vértices.','Paso 3 (i = 3): lo mismo, con caminos de 3 vértices. Algunos vértices ya se apagan: no hay forma de llegar sin repetir color.','Paso 4 (i = 4): caminos de 4 vértices con los 4 colores distintos.'];
+function render(){let h='';const has=col.length>0,ls=step>=1&&step<=4?L[step]:null;
+const onP=(a,b)=>step==5&&path&&(path.some((v,i)=>i&&((path[i-1]==a&&v==b)||(path[i-1]==b&&v==a)))||(MODE=='c'&&((a==path[0]&&b==path[3])||(b==path[0]&&a==path[3]))));
+E.forEach(([a,b])=>h+=`<line class="${onP(a,b)?'pe':''}" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`);
+N.forEach(([x,y],v)=>{const s=ls?ls[v]:null,act=s&&s.size,inP=step==5&&path&&path.includes(v);
+h+=`<g data-v="${v}" style="cursor:${MODE=='c'?'pointer':'default'}" opacity="${s&&!act?.3:1}"><circle class="${act?'act':''}" cx="${x}" cy="${y}" r="24" fill="${has?`var(${COL[col[v]]})`:'var(--card)'}" stroke="${MODE=='c'&&v==S0?'var(--acc)':inP?'var(--fg)':'var(--line)'}" stroke-width="${inP||(MODE=='c'&&v==S0)?5:2}"/>
+<text x="${x}" y="${y+3}" font-size="15" font-weight="700" style="fill:${has?'#fff':'var(--fg)'}">${v+1}</text>${has?`<text x="${x}" y="${y+17}" font-size="10" style="fill:#fff">${NM[col[v]]}</text>`:''}`;
+if(act)h+=`<text class="sm" x="${x}" y="${y+42}">${[...s].slice(0,3).map(ms).join(' ')}${s.size>3?' …':''}</text>`;h+='</g>'});
+$('#g').innerHTML=h;
+$('#msg').textContent=step<5?(MODE=='c'?`Ciclo desde el vértice ${S0+1} (pulsa otro círculo para cambiar el inicio). `:'')+msgs[step]:path&&MODE=='c'?`✓ Ciclo colorido: ${path.map(v=>v+1).join(' → ')} → ${path[0]+1}. Cuatro colores distintos son cuatro vértices distintos, y la arista final cierra el ciclo.`:path?`✓ Camino colorido: ${path.map(v=>v+1).join(' → ')}. Cuatro colores distintos implican cuatro vértices distintos: es un camino simple.`:(MODE=='c'?'✗ Ninguna ruta colorida desde ese vértice se cierra con una arista de vuelta. Eso no prueba que no haya ciclo: repite con otra coloración o cambia el inicio.':'✗ Esta coloración no tiene ningún camino colorido de 4 vértices. Eso no prueba que no exista un camino: repite con otra coloración.');
+let t='<tr><th>Vértice</th>'+[1,2,3,4].map(i=>`<th class="${i==step?'cur':''}">i = ${i}</th>`).join('')+'</tr>';
+N.forEach((_,v)=>{t+=`<tr><td>${v+1}</td>`+[1,2,3,4].map(i=>`<td>${has&&step>=i?([...L[i][v]].map(ms).join(' ')||'—'):''}</td>`).join('')+'</tr>'});
+$('#tb').innerHTML=t}
+function stop(){clearInterval(timer);timer=null;$('#ba').textContent='Auto ▶▶'}
+function recolor(){stop();col=N.map(()=>Math.random()*4|0);compute();step=0;render()}
+$('#bc').onclick=recolor;
+$('#bn').onclick=()=>{stop();if(!col.length)recolor();if(step<5)step++;render()};
+$('#ba').onclick=()=>{if(timer)return stop();if(!col.length||step==5)recolor();$('#ba').textContent='Pausa ⏸';timer=setInterval(()=>{step++;render();if(step>=5)stop()},1300)};
+$('#br').onclick=()=>{stop();col=[];L=[];path=null;step=0;render()};
+$('#g').onclick=e=>{const g=e.target.closest('[data-v]');if(g&&MODE=='c'){S0=+g.dataset.v;if(col.length){stop();compute();step=0}render()}};
+$$('input[name=md]').forEach(r=>r.onchange=()=>{MODE=r.value;if(MODE=='c'&&S0<0)S0=3;stop();if(col.length){compute();step=0}render()});
+$('#go').onclick=()=>{$('input[value=c]').checked=true;MODE='c';if(S0<0)S0=3;stop();if(col.length){compute();step=0}render();$('[data-t=s3]').click();scrollTo(0,0)};
+render();
+/* simulator */
+let K=4,tt=0,ss=0;const fact=n=>n<2?1:n*fact(n-1),pct=p=>(p*100).toFixed(p<.01?3:1)+'%';
+function upd(){const th=fact(K)/K**K,lo=Math.exp(-K);$('#kv').textContent=K;
+$('#cnt').textContent=`Intentos: ${tt} · Coloridos: ${ss}`;
+$('#b0').style.width=Math.max(2,tt?ss/tt*100:0)+'%';$('#v0').textContent=tt?pct(ss/tt):'—';
+$('#b1').style.width=Math.max(2,th*100)+'%';$('#v1').textContent=pct(th);
+$('#b2').style.width=Math.max(2,lo*100)+'%';$('#v2').textContent=pct(lo);
+$('#rep').textContent=`Con δ = 0,01 hacen falta unas ⌈e^${K}·ln 100⌉ = ${Math.ceil(Math.exp(K)*Math.log(100))} rondas en el peor caso.`}
+function one(){const ok=drawPath($('#sp'),rnd(K),K);tt++;if(ok)ss++;$('#st').innerHTML=ok?'<span style="color:var(--ok)">✓ Colorido</span>':'<span style="color:var(--bad)">✗ Colores repetidos</span>';upd()}
+$('#t1').onclick=one;
+$('#t1k').onclick=()=>{for(let i=0;i<1000;i++){const ok=new Set(rnd(K)).size==K;tt++;if(ok)ss++}upd()};
+$('#t0').onclick=()=>{tt=ss=0;$('#sp').innerHTML='';$('#st').innerHTML='&nbsp;';upd()};
+$('#ks').oninput=e=>{K=+e.target.value;tt=ss=0;$('#sp').innerHTML='';$('#st').innerHTML='&nbsp;';upd()};
+upd();
+/* calc */
+const sci=x=>x.toExponential(1).replace('e+',' × 10^'),
+hum=b=>{const u=['bytes','KB','MB','GB','TB','PB'];let i=0;while(b>=1024&&i<5){b/=1024;i++}return b.toFixed(1)+' '+u[i]};
+function calc(){const k=+$('#cks').value,e=+$('#cns').value,n=10**e,m=5*n;$('#ck').textContent=k;$('#cn').textContent=e;
+$('#x1').textContent=sci(n**k);$('#x2').textContent=sci((2*Math.E)**k*m*Math.log(100));$('#x3').textContent='n·2^k bits ≈ '+hum(n*2**k/8)}
+$('#cks').oninput=calc;$('#cns').oninput=calc;calc();
+</script></body></html>
